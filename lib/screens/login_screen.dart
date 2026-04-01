@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/custom_button.dart';
 import '../services/auth_service.dart';
+import '../providers/session_provider.dart';
 import 'dashboard_screen.dart';
 import 'registration_screen.dart';
 
@@ -30,8 +32,11 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await _authService.login(email, password);
-      if (mounted) {
+      final userCredential = await _authService.login(email, password);
+      if (mounted && userCredential?.user != null) {
+        final session = Provider.of<SessionProvider>(context, listen: false);
+        await session.login(userCredential!.user!.uid);
+
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const DashboardScreen()),
         );
